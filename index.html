@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#0B2545" />
-<title>PhysioEthix Arena 2.0 | PT Ethics & Law Simulator</title>
+<title>OsteoCode | PT Ethics & Law Simulator</title>
 <style>
   :root {
     --navy: #0B2545;
@@ -479,7 +479,7 @@
   <div class="login-card">
     <div class="login-hero">
       <div class="login-icon">🦴</div>
-      <h2 style="margin:0;color:var(--navy);font-weight:900;">PhysioEthix Arena 2.0</h2>
+      <h2 style="margin:0;color:var(--navy);font-weight:900;">OsteoCode</h2>
       <p style="margin:4px 0 0;color:var(--muted);font-size:0.86rem;">Clinical Ethics, Patient Rights & PT Qualifications Simulator (50 Cases • 500 Qs)</p>
     </div>
     <div class="field-group">
@@ -513,7 +513,7 @@
       <div class="brand">
         <div class="brand-badge">🦴</div>
         <div>
-          <h1>PhysioEthix Arena 2.0</h1>
+          <h1>OsteoCode</h1>
           <small id="hdrUser">Student • PT-L1-ALPHA</small>
         </div>
       </div>
@@ -1017,7 +1017,7 @@ const CASES = RAW_CASES.map((c, idx) => {
 });
 
 // App State
-let state = JSON.parse(localStorage.getItem("physioEthixV2") || "null") || {
+let state = JSON.parse(localStorage.getItem("osteoCodeV2") || "null") || {
   username: "",
   group: "PT-L1-ALPHA",
   title: "Level 1 PT Scholar",
@@ -1044,7 +1044,7 @@ let rushStreak = 1;
 let rushQ = null;
 
 function saveState() {
-  localStorage.setItem("physioEthixV2", JSON.stringify(state));
+  localStorage.setItem("osteoCodeV2", JSON.stringify(state));
   updateHeader();
 }
 
@@ -1399,14 +1399,14 @@ function copyMyToken() {
     xp: state.xp,
     solved: Object.keys(state.completedCases).length
   }))));
-  const token = `PE2-${payload}`;
+  const token = `OC-${payload}`;
   navigator.clipboard?.writeText(token);
   prompt("Copy and send this Score Token to your classmates:", token);
 }
 
 function importFriendToken() {
-  const raw = prompt("Paste your classmate's Score Token (starts with PE2-):");
-  if (!raw || !raw.startsWith("PE2-")) { alert("Invalid token format."); return; }
+  const raw = prompt("Paste your classmate's Score Token (starts with OC-):");
+  if (!raw || !raw.startsWith("OC-")) { alert("Invalid token format."); return; }
   try {
     const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
     state.peers = state.peers.filter(p => p.name !== data.name);
