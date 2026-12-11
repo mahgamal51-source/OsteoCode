@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0B2545" />
+<title>OsteoCode | PT Ethics & Law Simulator</title>
+<style>
+  :root {
+    --navy: #0B2545;
+    --navy-light: #13315C;
+    --teal: #0F766E;
+    --teal-bright: #14B8A6;
+    --teal-soft: #CCFBF1;
+    --ivory: #F8FAFC;
+    --card: #FFFFFF;
+    --coral: #E11D48;
+    --coral-soft: #FFE4E6;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --green: #059669;
+    --green-soft: #D1FAE5;
+    --text: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --font-scale: 1;
+  }
+  body.high-contrast {
+    --ivory: #060D1A;
+    --card: #0F1C34;
+    --text: #F8FAFC;
+    --muted: #CBD5E1;
+    --border: #27406B;
+    --teal-soft: #134E4A;
+    --coral-soft: #4C0519;
+    --amber-soft: #451A03;
+    --green-soft: #064E3B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--ivory);
+    color: var(--text);
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.55;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  /* Anatomical & Orthopedic Skeletal SVG Background Pattern */
+  .bg-skeleton {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%230F766E' stroke-width='2.2'%3E%3Cpath d='M55 28c-8 0-14 6-14 14 0 5 3 9 7 12v62c-4 3-7 7-7 12 0 8 6 14 14 14s14-6 14-14c0-5-3-9-7-12V54c4-3 7-7 7-12 0-8-6-14-14-14z'/%3E%3Cpath d='M165 40c18-12 42-8 55 8M162 62c22-14 48-9 62 10M160 84c24-15 52-10 66 11M165 106c20-12 44-8 56 9'/%3E%3Ccircle cx='115' cy='185' r='16'/%3E%3Cpath d='M115 145v24M115 201v32M92 185h46'/%3E%3Cpath d='M210 155l-18 42 22 35'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding-bottom: 86px;
+  }
+  /* Header */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 65%, var(--teal) 100%);
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 4px 16px rgba(11, 37, 69, 0.22);
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .brand small {
+    display: block;
+    font-size: 0.72rem;
+    opacity: 0.85;
+  }
+  .stats-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pill.rush-btn {
+    background: var(--coral);
+    border-color: #FDA4AF;
+    cursor: pointer;
+  }
+  .a11y-bar {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    justify-content: flex-end;
+  }
+  .mini-btn {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Login Screen */
+  .login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    z-index: 50;
+  }
+  .login-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 26px 22px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 45px rgba(11,37,69,0.14);
+  }
+  .login-hero {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .login-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 10px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    box-shadow: 0 10px 22px rgba(15,118,110,0.28);
+  }
+  .field-group { margin-bottom: 13px; }
+  .field-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--muted);
+  }
+  .input, select {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--ivory);
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .input:focus, select:focus { border-color: var(--teal); }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--teal), #0D9488);
+    color: #fff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(15,118,110,0.28);
+  }
+  .btn-secondary {
+    padding: 9px 13px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.83rem;
+    cursor: pointer;
+  }
+  /* Sections & Cards */
+  .section { padding: 14px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .progress-wrap {
+    background: var(--border);
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-bright));
+    transition: width 0.35s ease;
+  }
+  /* Filters */
+  .filter-row {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  /* Case Grid */
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 12px;
+  }
+  .case-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .case-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+  .case-card.completed { border-left: 5px solid var(--green); }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .badge-qual { background: var(--teal-soft); color: #0F766E; }
+  .badge-rights { background: #DBEAFE; color: #1D4ED8; }
+  .badge-res { background: var(--amber-soft); color: #B45309; }
+  .badge-gen { background: #F3E8FF; color: #7E22CE; }
+  /* Case Detail View */
+  .subtabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--border);
+    padding: 4px;
+    border-radius: 13px;
+    margin-bottom: 14px;
+  }
+  .subtab {
+    border: none;
+    padding: 9px 6px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .subtab.active {
+    background: var(--card);
+    color: var(--navy);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .story-box {
+    background: linear-gradient(180deg, rgba(20,184,166,0.06), transparent);
+    border-left: 4px solid var(--teal);
+    padding: 13px 14px;
+    border-radius: 12px;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  /* Electronic Health Record (EHR) */
+  .ehr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .ehr-item {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ehr-item span {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ehr-item strong { font-size: 0.85rem; }
+  /* Roleplay AI Chat */
+  .chat-box {
+    max-height: 310px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 10px;
+    background: var(--ivory);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 0.87rem;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--navy);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .prompt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+  .p-chip {
+    background: var(--teal-soft);
+    color: #0F766E;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* Quiz Options */
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .option-btn.correct { background: var(--green-soft); border-color: var(--green); color: #065F46; }
+  .option-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: #9F1239; }
+  .rationale {
+    background: var(--amber-soft);
+    border-left: 4px solid var(--amber);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    margin-top: 8px;
+  }
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 45;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-item.active { color: var(--teal); }
+  .nav-item span.ico { font-size: 1.25rem; }
+  /* Leaderboard */
+  .lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    background: var(--ivory);
+  }
+  .lb-row.me { border-color: var(--teal); background: var(--teal-soft); }
+  .hidden { display: none !important; }
+  @media print {
+    .topbar, .bottom-nav, .no-print { display: none !important; }
+    .app-shell { max-width: 100%; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-skeleton"></div>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-screen">
+  <div class="login-card">
+    <div class="login-hero">
+      <div class="login-icon">🦴</div>
+      <h2 style="margin:0;color:var(--navy);font-weight:900;">OsteoCode</h2>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:0.86rem;">Clinical Ethics, Patient Rights & PT Qualifications Simulator (50 Cases • 500 Qs)</p>
+    </div>
+    <div class="field-group">
+      <label>Student Username (Displayed on Certificate & Leaderboard)</label>
+      <input id="inpUser" class="input" type="text" placeholder="e.g., Ahmed_PT1" />
+    </div>
+    <div class="field-group">
+      <label>Study Group / Section Code (To Compete With Classmates)</label>
+      <input id="inpGroup" class="input" type="text" value="PT-L1-ALPHA" />
+    </div>
+    <div class="field-group">
+      <label>Clinical Title</label>
+      <select id="inpTitle">
+        <option value="Level 1 PT Scholar">Level 1 PT Scholar</option>
+        <option value="Orthopedic Ethics Trainee">Orthopedic Ethics Trainee</option>
+        <option value="Patient Advocate Intern">Patient Advocate Intern</option>
+        <option value="Clinical Law Fellow">Clinical Law Fellow</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="startApp()">Enter Clinical Arena →</button>
+    <p style="text-align:center;font-size:0.74rem;color:var(--muted);margin-top:12px;">
+      Aligned with Lecture 1 (18 PT Qualifications) & Lecture Part A/B (Belmont Report, 5 Patient Rights & 10 Responsibilities)
+    </p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="app-shell hidden">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-badge">🦴</div>
+        <div>
+          <h1>OsteoCode</h1>
+          <small id="hdrUser">Student • PT-L1-ALPHA</small>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <span class="pill" id="pillStreak">🔥 1d</span>
+        <span class="pill" id="pillXP">⭐ 0 XP</span>
+        <span class="pill rush-btn" onclick="openRush()">⚡ Rush</span>
+      </div>
+    </div>
+    <div class="a11y-bar no-print">
+      <button class="mini-btn" onclick="toggleFontSize()">A+ Text</button>
+      <button class="mini-btn" onclick="toggleContrast()">◐ Contrast</button>
+      <button class="mini-btn" onclick="switchTab('matrix')">📄 Dr. Report</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: CASES HUB -->
+  <div id="tabCases" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong style="font-size:0.95rem;">Clinical Mastery Progress</strong>
+          <div style="font-size:0.78rem;color:var(--muted);" id="progText">0 / 50 Cases Completed (0 / 500 Questions)</div>
+        </div>
+        <span class="badge badge-qual" id="pctBadge">0%</span>
+      </div>
+      <div class="progress-wrap"><div id="progBar" class="progress-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="filter-row">
+      <button class="chip active" onclick="setFilter('ALL', this)">All 50 Cases</button>
+      <button class="chip" onclick="setFilter('PT Qualifications', this)">18 PT Qualifications</button>
+      <button class="chip" onclick="setFilter('Patient Rights', this)">5 Rights & 10 Resp.</button>
+      <button class="chip" onclick="setFilter('Research Ethics', this)">Belmont & Research</button>
+      <button class="chip" onclick="setFilter('General PT Ethics', this)">General PT Ethics</button>
+      <button class="chip" onclick="setFilter('UNSOLVED', this)">Unsolved Only</button>
+    </div>
+
+    <input id="searchBox" class="input" style="margin-bottom:12px;" placeholder="🔍 Search by patient name, sport, injury, or ethical principle..." oninput="renderCases()" />
+    <div id="caseGrid" class="case-grid"></div>
+  </div>
+
+  <!-- TAB 2: CASE WORKSPACE -->
+  <div id="tabWorkspace" class="section hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <button class="btn-secondary" onclick="backToCases()">← All 50 Cases</button>
+      <button class="btn-secondary" onclick="shareCaseChallenge()">🔗 Challenge Friend</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="wsBadge" class="badge badge-qual">Module</span>
+        <span id="wsRef" style="font-size:0.76rem;font-weight:700;color:var(--teal);">Lecture Ref</span>
+      </div>
+      <h2 id="wsTitle" style="margin:8px 0 4px;font-size:1.15rem;">Case Title</h2>
+      <p id="wsSub" style="margin:0;font-size:0.82rem;color:var(--muted);">Patient Summary</p>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab active" id="stStory" onclick="setSubtab('story')">📋 Case & EHR</button>
+      <button class="subtab" id="stAI" onclick="setSubtab('ai')">🗣️ Roleplay AI</button>
+      <button class="subtab" id="stQuiz" onclick="setSubtab('quiz')">📝 10 Questions</button>
+    </div>
+
+    <!-- Subtab A: Story + EHR -->
+    <div id="panelStory" class="card">
+      <h3 style="margin-top:0;font-size:0.95rem;color:var(--navy);">Clinical Scenario Narrative</h3>
+      <div id="wsStory" class="story-box"></div>
+      <h3 style="font-size:0.95rem;color:var(--navy);margin-bottom:8px;">🗂️ Electronic Patient File (EHR)</h3>
+      <div id="wsEHR" class="ehr-grid"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-secondary" style="flex:1;" onclick="setSubtab('ai')">🗣️ Interview Patient / AI</button>
+        <button class="btn-primary" style="flex:1;" onclick="setSubtab('quiz')">Start 10 Questions →</button>
+      </div>
+    </div>
+
+    <!-- Subtab B: Patient Roleplay & Clinical Mentor AI -->
+    <div id="panelAI" class="card hidden">
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button id="modePatientBtn" class="btn-primary" style="padding:8px;font-size:0.8rem;" onclick="setAIMode('patient')">🗣️ Talk to Patient / Guardian</button>
+        <button id="modeMentorBtn" class="btn-secondary" style="flex:1;padding:8px;font-size:0.8rem;" onclick="setAIMode('mentor')">🩺 Clinical Ethics Mentor</button>
+      </div>
+      <p id="aiHint" style="font-size:0.78rem;color:var(--muted);margin:0 0 8px;">
+        Roleplay Mode: Ask the patient or guardian directly about their fears, sport timeline, consent, or values before answering the quiz.
+      </p>
+      <div id="promptChips" class="prompt-chips"></div>
+      <div id="chatBox" class="chat-box"></div>
+      <div style="display:flex;gap:6px;">
+        <input id="aiInput" class="input" placeholder="Ask the patient or test your clinical decision..." onkeydown="if(event.key==='Enter')sendAI()" />
+        <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="sendAI()">Send</button>
+      </div>
+    </div>
+
+    <!-- Subtab C: 10 Questions -->
+    <div id="panelQuiz" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong id="qCounter">Question 1 of 10</strong>
+        <span id="qScoreTag" class="badge badge-qual">Score: 0/10</span>
+      </div>
+      <div id="qText" style="font-weight:800;font-size:0.98rem;margin-bottom:12px;"></div>
+      <div id="qOptions"></div>
+      <div id="qRationale" class="rationale hidden"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;">
+        <button class="btn-secondary" onclick="prevQ()">← Previous</button>
+        <button class="btn-primary" style="width:auto;padding:10px 18px;" onclick="nextQ()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CLINICAL RUSH (TIMED EMERGENCY MODE) -->
+  <div id="tabRush" class="section hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="margin:0;color:var(--coral);font-size:1.15rem;">⚡ Clinical Rush Mode</h2>
+          <small style="color:var(--muted);">45-second rapid ethical triage • 2x & 3x XP Multiplier</small>
+        </div>
+        <div style="text-align:right;">
+          <div id="rushTimer" style="font-size:1.4rem;font-weight:900;color:var(--coral);">45s</div>
+          <small id="rushMult" style="font-weight:800;color:var(--teal);">1x XP</small>
+        </div>
+      </div>
+    </div>
+    <div id="rushBody" class="card"></div>
+  </div>
+
+  <!-- TAB 4: TEAM LEADERBOARD -->
+  <div id="tabLeaderboard" class="section hidden">
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:1.1rem;">🏆 Group Leaderboard (<span id="lbGroupName">PT-L1-ALPHA</span>)</h2>
+      <p style="margin:0 0 12px;font-size:0.8rem;color:var(--muted);">
+        Copy your Score Sync Token to share with classmates, or paste a friend's token to add their real score to your group table!
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn-primary" style="flex:1;padding:10px;font-size:0.82rem;" onclick="copyMyToken()">📋 Copy My Score Token</button>
+        <button class="btn-secondary" style="flex:1;" onclick="importFriendToken()">+ Sync Friend Token</button>
+      </div>
+      <div id="lbList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: CURRICULUM MATRIX & CHEAT SHEET -->
+  <div id="tabMatrix" class="section hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h2 style="margin:0;font-size:1.1rem;">📊 Curriculum Alignment & Evaluation Report</h2>
+          <small style="color:var(--muted);">Official Course Mapping for Instructor Submission</small>
+        </div>
+        <button class="btn-primary no-print" style="width:auto;padding:9px 14px;font-size:0.8rem;" onclick="window.print()">🖨️ Print / Save PDF</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      <div id="reportSummary" style="font-size:0.88rem;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;font-size:0.98rem;">📚 Quick Lecture Revision Cheat-Sheet</h3>
+      <p style="font-size:0.84rem;"><strong>18 Essential PT Qualifications (Lecture 1):</strong> 1. Communication, 2. Respect values, 3. Time respect, 4. Professional limits (know when to refer/say no), 5. Honesty, 6. Knowledge (Anatomy, Physiology, Biology, Chemistry + cultural customs), 7. Patience, 8. Tact, 9. Creation & imagination, 10. Enthusiasm, 11. Power of observation, 12. Desire to help, 13. Emotional state control, 14. Humor, 15. Code of ethics (clinical vs ethical decision), 16. Teamwork, 17. Ability to change, 18. Compassion, cultural sensitivity, sound judgment & physical stamina.</p>
+      <p style="font-size:0.84rem;"><strong>5 Patient Rights (Part B):</strong> 1. Access to care (non-discrimination), 2. Information (diagnosis, risks, alternatives, informed consent, emergency exception, truthful transfer if beyond capability), 3. Respect, dignity & safety (abuse-free, dignity of dying, personal beliefs), 4. Choice & participation (care plan, refuse research, second opinion, companion, medical records, itemized bill), 5. Confidentiality & privacy.</p>
+      <p style="font-size:0.84rem;margin-bottom:0;"><strong>Belmont Report (1979) & 10 Responsibilities:</strong> Respect for Persons (autonomy/consent), Beneficence (maximize benefit, minimize harm), Justice (equitable selection); Fabrication, Falsification, Plagiarism; Honest history, reporting changes, asking questions, following plan, keeping appointments, respecting others/rules, accepting refusal consequences, paying bills.</p>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-item active" id="navCases" onclick="switchTab('cases')"><span class="ico">🦴</span>Cases (50)</button>
+    <button class="nav-item" id="navWorkspace" onclick="switchTab('workspace')"><span class="ico">🩺</span>Active Case</button>
+    <button class="nav-item" id="navRush" onclick="switchTab('rush')"><span class="ico">⚡</span>Rush</button>
+    <button class="nav-item" id="navLeaderboard" onclick="switchTab('leaderboard')"><span class="ico">🏆</span>Group</button>
+    <button class="nav-item" id="navMatrix" onclick="switchTab('matrix')"><span class="ico">📊</span>Matrix</button>
+  </nav>
+</div>
+
+<script>
+// 50 Clinical Case Seeds covering all 18 PT Qualifications, 5 Patient Rights, 10 Patient Responsibilities, Belmont Report & General PT Ethics
+const RAW_CASES = [
+  ["Shoulder Impingement Before Nationals", "PT Qualifications", "Qualities 4, 5 & 15 (Professional Limits, Honesty, Code of Ethics)", "Youssef Mansour", "19 yrs", "182 cm / 76 kg", "University Student", "Competitive Freestyle Swimmer", "Alexandria, Egypt", "None", "Recurrent right supraspinatus tendinopathy", "None",
+   "Youssef, a 19-year-old national-level swimmer, arrives at your sports physical therapy clinic with acute right shoulder impingement two weeks before the national championship trials. His coach accompanies him and demands aggressive daily shockwave therapy and pain-masking modalities so Youssef can compete in the 200m freestyle. Clinical examination reveals painful arc syndrome, scapular dyskinesis, and early rotator cuff micro-tearing requiring four weeks of progressive load management. Returning to full-sprint butterfly and freestyle in two weeks carries a high risk of full-thickness tendon rupture. Youssef looks anxious and asks you privately to write a medical clearance letter despite your clinical findings. You must balance athletic ambition, honesty in clinical documentation, professional limits, and safeguarding long-term shoulder function.",
+   "I really need this championship to keep my university athletic scholarship. If you just clear me for two weeks, I promise I will rest right after the final race!"],
+
+  ["Pediatric Cerebral Palsy & Cultural Beliefs", "PT Qualifications", "Qualities 2, 6, 7 & 18 (Respect Values, Cultural Knowledge, Patience)", "Mariam El-Sayed", "6 yrs", "112 cm / 20 kg", "Primary School Pupil", "Adaptive Swimming", "Tanta, Egypt", "Latex sensitivity", "Spastic diplegic cerebral palsy (GMFCS Level II)", "Bilateral Achilles tendon lengthening (2024)",
+   "Six-year-old Mariam attends outpatient pediatric rehabilitation with her grandmother for gait training and lower-limb stretching following bilateral Achilles tendon lengthening. During the initial assessment, the grandmother expresses skepticism toward modern strengthening protocols and insists on wrapping Mariam's calves tightly with traditional herbal poultices before every session. You notice mild skin irritation beneath the tight cloth wrapping that could compromise circulation and orthotic fitting. Mariam becomes tearful whenever she senses tension between you and her grandmother. As a physical therapist, you must demonstrate cultural sensitivity, patience, clear communication, and respect for family values while protecting the child's skin integrity and evidence-based recovery.",
+   "In our family, warm herbal wraps have healed stiff muscles for generations. Why do you want us to remove them before her walking exercises?"],
+
+  ["Elderly Post-Stroke Fall & Confidentiality", "Patient Rights", "Right 5 & Right 2 (Confidentiality & Informed Decision-Making)", "Hajj Mahmoud Abdel-Rahman", "74 yrs", "170 cm / 79 kg", "Retired Civil Engineer", "Morning Walking", "Mansoura, Egypt", "Penicillin", "Left ischemic MCA stroke (6 months post), controlled hypertension", "Cataract surgery (2022)",
+   "Hajj Mahmoud, a 74-year-old retired engineer recovering from a left hemisphere stroke, has regained independent ambulation with a quad cane. During a private balance session in the clinic cubicle, he confides that he experienced two near-falls at home yesterday after skipping his antihypertensive medication, and begs you not to tell his eldest son who pays for his therapy. While waiting in the lobby, the son approaches you loudly asking for full details of his father's medical chart and session notes. Mahmoud has full cognitive capacity and is alert and oriented. You must uphold patient confidentiality and privacy in an open clinic environment while safely addressing fall risk with the patient.",
+   "Please don't tell my son I nearly fell! If he finds out, he will lock me in my room and stop letting me walk to the mosque alone."],
+
+  ["Marathon Runner Demanding Immediate MRI & Manipulation", "PT Qualifications", "Qualities 1, 4 & 11 (Communication, Professional Limits, Observation)", "Nadia Farouk", "31 yrs", "168 cm / 58 kg", "Graphic Designer", "Marathon Running", "Cairo, Egypt", "NSAIDs (gastric irritation)", "Acute L4-L5 radiculopathy with progressive foot drop", "None",
+   "Nadia, a 31-year-old recreational marathoner, presents with severe lower back pain radiating down her left leg after increasing her weekly mileage to 75 km. Through careful observation as she enters the room, you immediately notice a slapping steppage gait and inability to heel-walk on the left side. Neurological screening confirms 2/5 dorsiflexion weakness and saddle paresthesia concerning for cauda equina involvement. Nadia insists you perform high-velocity lumbar spinal manipulation immediately so she can run a half-marathon this weekend. Recognizing red-flag neurological signs, you must respect your professional limits, decline unsafe manual therapy, and initiate an urgent neurosurgical referral.",
+   "My friend had a pinched nerve and a physical therapist cracked his back and he ran the next day. Why won't you just manipulate my spine right now?"],
+
+  ["Deaf Cyclist & Right to Accessible Information", "Patient Rights", "Right 1 & Right 2 (Access to Care & Clear Information)", "Karim Nabil", "24 yrs", "177 cm / 71 kg", "Software Tester", "Track Cycling", "Giza, Egypt", "None", "Grade II right medial collateral ligament (MCL) sprain", "None",
+   "Karim, a 24-year-old competitive track cyclist who is congenitally deaf and communicates via Egyptian Sign Language and written text, visits the rehabilitation center for a Grade II MCL sprain. A junior colleague suggests rushing through the session using brief hand gestures because the clinic is overbooked and no sign language interpreter is scheduled. Karim looks frustrated because previous providers handed him complex exercise sheets without verifying his understanding of pain thresholds or brace locking angles. Under the Patient Bill of Rights, Karim is entitled to equal standard of care and full comprehension of his diagnosis, recovery timeline, and home program.",
+   "Everyone rushes me because I can't hear. I don't want guesses—I need to clearly understand how many degrees I can bend my knee safely on the stationary bike."],
+
+  ["Double-Booked VIP Athlete vs. Post-Op Worker", "PT Qualifications", "Qualities 3, 5 & 15 (Time Respect, Honesty, Ethical Justice)", "Tarek Hassan", "42 yrs", "175 cm / 84 kg", "Construction Foreman", "None", "Suez, Egypt", "None", "Post-op rotator cuff repair (Week 4 passive ROM phase)", "Arthroscopic supraspinatus repair (1 month ago)",
+   "Tarek, a 42-year-old construction foreman, booked his 10:00 AM post-operative shoulder mobilization appointment two weeks in advance and took unpaid leave from work to attend. At 9:58 AM, a famous local football player arrives unannounced with a mild hamstring tightness and the clinic manager asks you to delay Tarek's session by 45 minutes to prioritize the celebrity. Tarek is in the critical Week 4 window where delayed passive range-of-motion increases adhesive capsulitis risk. Respecting your timetable, fairness in access to care, and professional integrity require honoring scheduled commitments without discrimination.",
+   "I lost half a day's wages to make my 10:00 AM slot on time. Is my shoulder less important just because I'm not famous?"],
+
+  ["Clinical Trial Recruitment in Outpatient Clinic", "Research Ethics", "Belmont Report (Respect for Persons, Beneficence, Justice) & Right 4", "Salma El-Din", "53 yrs", "163 cm / 74 kg", "School Principal", "Yoga", "Alexandria, Egypt", "Sulfa drugs", "Bilateral knee osteoarthritis (Kellgren-Lawrence Grade III)", "Left meniscectomy (2018)",
+   "You are assisting a senior researcher conducting a randomized controlled trial comparing a new experimental pulsed electromagnetic field device against standard quadriceps strengthening for knee osteoarthritis. Salma, a 53-year-old school principal, comes in for routine insured physical therapy, and the researcher pressures you to enroll her without mentioning she could be placed in the sham-control group. Furthermore, the consent form omits mild transient dizziness reported in pilot trials. Salma asks if refusing the study will affect her regular physical therapy sessions. You must uphold voluntary informed consent, full disclosure of risks, and her right to refuse experimentation without penalty.",
+   "If I say no to this new machine study, will you still treat my knees with the same care and attention every week?"],
+
+  ["Unrealistic Stem-Cell & Miracle Cure Promise", "PT Qualifications", "Qualities 5, 6 & 15 (Honesty, Scientific Knowledge, Code of Ethics)", "Omar Al-Masry", "28 yrs", "180 cm / 75 kg", "Civil Engineer", "Amateur Basketball", "Aswan, Egypt", "None", "Complete T10 traumatic spinal cord injury (ASIA A)", "Thoracic spinal fusion (2025)",
+   "Omar, a 28-year-old civil engineer who sustained a complete T10 spinal cord injury six months ago, transfers to your neuro-rehabilitation unit after spending his family's savings at an unlicensed clinic that promised he would walk unaided within eight weeks. He asks you directly whether intensive locomotor treadmill training at your center will restore full voluntary leg movement. While functional independence, wheelchair mobility, and upper-body strength can improve dramatically, promising complete neurological recovery violates clinical honesty and evidence-based knowledge. You must communicate realistic, compassionate, and truthful prognosis while fostering hope through achievable functional goals.",
+   "The last clinic told my parents I'd walk without braces in two months if I paid for extra sessions. Tell me the truth—what can physical therapy actually do for me?"],
+
+  ["Pediatric Gymnast & Refusal of Care Consequences", "Patient Rights", "Right 4 & Responsibility 8 (Choice, Participation & Refusal Consequences)", "Laila Mostafa", "14 yrs", "158 cm / 47 kg", "Middle School Student", "Artistic Gymnastics", "Cairo, Egypt", "None", "Lumbar spondylolysis (L5 pars interarticularis stress reaction)", "None",
+   "Fourteen-year-old Laila, a junior national gymnast, is diagnosed with active L5 spondylolysis requiring 12 weeks of spinal extension avoidance, core stabilization, and rest from tumbling. Her father understands the MRI findings, but Laila insists on returning to back-handspring training immediately and refuses to wear her lumbar orthosis. She argues that it is her body and she has the right to refuse treatment. Under patient rights and responsibilities, while patients and legal guardians participate in care decisions, they must be clearly educated on and accept responsibility for the medical consequences of refusing planned treatment, such as progression to spondylolisthesis.",
+   "I don't care what the X-ray says! My coach says if I stop tumbling for three months, I'll lose my spot on the national team."],
+
+  ["Emotional Boundaries With Lonely Oncology Patient", "PT Qualifications", "Qualities 12, 13 & 18 (Desire to Help, Emotional State Control, Compassion)", "Samira Ibrahim", "61 yrs", "160 cm / 63 kg", "Retired Librarian", "Gardening", "Ismailia, Egypt", "Morphine", "Post-mastectomy lymphedema & axillary web syndrome", "Right modified radical mastectomy (2025)",
+   "Samira, a 61-year-old retired librarian undergoing post-mastectomy lymphedema drainage and shoulder mobility therapy, lives alone and experiences severe emotional distress during sessions. She begins calling your personal mobile number late at night to discuss family loneliness and asks you to visit her home off-the-clock as a surrogate daughter. While empathy and desire to help are core PT qualities, Quality 13 requires regulating emotional reactions and maintaining professional boundaries so you do not become personally entangled in the patient's private life. You must provide compassionate clinical care while gently redirecting her to hospital psychosocial support services.",
+   "You are the only person who listens to me anymore. Can't you just come over for tea on Friday and help me with my arm exercises at home?"],
+
+  ["Fabricated Gait Data in Student Research Project", "Research Ethics", "Research Misconduct (Fabrication, Falsification, Plagiarism) & Six Norms", "Mostafa Adel", "22 yrs", "178 cm / 73 kg", "PT Undergraduate Volunteer", "Football", "Zagazig, Egypt", "None", "Healthy control subject in plantar pressure study", "None",
+   "During a Level 1 university biomechanics research project on dynamic balance in amateur footballers, two classmates realize they are missing plantar pressure recordings for five subjects before tomorrow's submission deadline. One teammate suggests duplicating Mostafa's baseline readings and slightly altering the numbers so the statistical p-value looks significant. As a student researcher, you must recognize that inventing data constitutes fabrication and altering measurements constitutes falsification—both severe ethical violations that invalidates scientific integrity and harms future clinical evidence.",
+   "Nobody is going to check the raw sensor files anyway! If we just tweak Mostafa's numbers for five missing trials, our group gets an A+."],
+
+  ["Tactful Communication With Overweight Knee Pain Patient", "PT Qualifications", "Qualities 1, 8 & 14 (Communication, Tact, Appropriate Humor)", "Hoda Mahmoud", "49 yrs", "162 cm / 98 kg", "Bank Accountant", "None", "Alexandria, Egypt", "None", "Patellofemoral pain syndrome & early medial compartment OA", "None",
+   "Hoda, a 49-year-old bank accountant, visits your orthopedic clinic with bilateral anterior knee pain aggravated by climbing stairs. A fellow student loudly remarks in front of the waiting area that her knees hurt simply because she is 'way too heavy and lazy to exercise,' leaving Hoda humiliated and ready to walk out. Tact (Quality 8) is the skill of gaining goodwill and avoiding offense by saying the right thing at the right time. You must apologize privately, restore her dignity, and tactfully explain joint load biomechanics and low-impact aquatic or cycling conditioning.",
+   "I didn't come here to be body-shamed in front of strangers. Forget the therapy—just give me my file back!"],
+
+  ["Rowing Athlete Withholding Asthma & Doping History", "Patient Rights", "Patient Responsibilities 1 & 2 (Complete Health History & Reporting Changes)", "Ziad El-Kholy", "21 yrs", "188 cm / 82 kg", "University Student", "Heavyweight Rowing", "Cairo, Egypt", "Aspirin", "Acute thoracic facet joint lock & exercise-induced bronchospasm", "None",
+   "Ziad, a 21-year-old collegiate rower, arrives for thoracic mobilization and high-intensity interval conditioning after a rib-cage muscle strain. During history taking, he omits his severe exercise-induced asthma and denies taking any medications, fearing his coach will drop him from the varsity boat. Halfway through aerobic testing, Ziad develops acute wheezing and chest tightness, and you find an unlabeled inhaler in his gym bag. Under Patient Responsibilities 1 and 2, patients are obligated to provide accurate health history and immediately report symptoms or medications to ensure safe clinical management.",
+   "I didn't write asthma on my intake form because I didn't want it in my sports club file. I thought breathing exercises wouldn't trigger it."],
+
+  ["ICU Early Mobilization & Unconscious Emergency Consent", "Patient Rights", "Right 2 (2/2) (Life-Threatening Emergency Exception to Consent)", "Captain Ibrahim Saleh", "58 yrs", "176 cm / 85 kg", "Merchant Marine Officer", "Swimming", "Port Said, Egypt", "Unknown", "Acute respiratory distress & post-op thoracotomy atelectasis", "Emergency thoracotomy (24 hours ago)",
+   "Captain Ibrahim, a 58-year-old marine officer, is intubated and sedated in the surgical ICU 24 hours after an emergency thoracotomy following a shipboard accident. He develops acute left lower lobe mucus plugging and dangerous oxygen desaturation requiring immediate chest physical therapy, percussion, and postural drainage to prevent respiratory arrest. His family is traveling from another governorate and cannot be reached immediately. Under Patient Right 2 (2/2), in life-threatening emergencies where the patient is unconscious or incompetent, urgent life-preserving treatment may be legally and ethically administered without prior signed consent.",
+   "ICU Nurse: His SpO2 just dropped to 84% due to left lung collapse, and his family won't arrive for three hours. Should we proceed with emergency chest PT now?"],
+
+  ["Creative Home Rehab for Violinist With Focal Dystonia", "PT Qualifications", "Qualities 9, 10 & 17 (Creation & Imagination, Enthusiasm, Ability to Change)", "Clara Hanna", "27 yrs", "165 cm / 56 kg", "Orchestra Violinist", "None", "Cairo, Egypt", "None", "Left fourth-finger focal task-specific dystonia & pronator teres tightness", "None",
+   "Clara, a 27-year-old symphony violinist, presents with involuntary curling of her left ring finger whenever she plays rapid passages, threatening her upcoming solo recital. Standard grip-strengthening exercises worsen her co-contraction spasms, and she feels hopeless after failing conventional electrotherapy. Applying Quality 9 (Creation, imagination and conceptualization) and Quality 17 (Ability to change), you design a customized mirror-box sensory-motor retraining protocol using textured fingerboard strips and graded tempo biofeedback. Your enthusiasm and tailored problem-solving restore her confidence and fine motor control.",
+   "Every clinic gave me squeeze balls that actually made my fingers lock up tighter on the violin neck. How is this sensory retraining different?"],
+
+  ["Sharp Observation Detecting DVT During Calf Rehab", "PT Qualifications", "Qualities 6 & 11 (Power of Observation & Clinical Reasoning)", "Magdy Girgis", "64 yrs", "174 cm / 88 kg", "Taxi Driver", "None", "Minya, Egypt", "None", "Suspected left calf deep vein thrombosis (DVT) post-ankle fracture", "ORIF left lateral malleolus (10 days ago)",
+   "Magdy, a 64-year-old taxi driver, arrives 10 days after ankle fracture fixation for routine swelling massage and ankle pumps. Before touching his leg, your power of observation (Quality 11) picks up unilateral calf erythema, shiny taut skin, localized warmth, and pitting edema that were absent at his previous visit. Performing deep friction massage or vigorous calf pumping on an undiagnosed DVT could dislodge a fatal pulmonary embolus. You immediately halt manual modalities, measure calf circumference, check Homans/Wells criteria, and refer him urgently for venous Doppler ultrasound.",
+   "My calf feels tight and hot today—can you massage it deeply to push the fluid out so I can drive my taxi tomorrow?"],
+
+  ["Terminally Ill Palliative Patient & Dignity", "Patient Rights", "Right 3 (Respect, Dignity & Safety of Terminally Ill Patients)", "Nawal El-Banna", "69 yrs", "159 cm / 51 kg", "Retired Teacher", "Reading", "Damietta, Egypt", "Codeine", "Metastatic lung carcinoma with severe dyspnea & generalized weakness", "Palliative thoracentesis",
+   "Nawal, a 69-year-old retired teacher in the oncology palliative care ward, is in the advanced stages of metastatic lung cancer and experiences distressing shortness of breath. A junior staff member suggests skipping her gentle energy-conservation and breathing comfort session, remarking that 'palliative patients aren't going to recover anyway.' Patient Right 3 explicitly mandates respecting the dignity of terminally ill or dying patients and providing considerate, compassionate care. Positioning, pursed-lip breathing, and gentle passive comfort significantly relieve her anxiety and preserve her human dignity.",
+   "I know I won't walk out of this hospital, but when you help me position my pillows and breathe slowly, I don't feel abandoned."],
+
+  ["Teamwork Conflict Between PT and Orthopedic Surgeon", "PT Qualifications", "Qualities 1, 15 & 16 (Teamwork for Patient Beneficence & Communication)", "Rami Soliman", "25 yrs", "181 cm / 78 kg", "Pharmacist", "Amateur Football", "Alexandria, Egypt", "None", "Post-op ACL reconstruction (Hamstring autograft, Week 6)", "Left ACL reconstruction (6 weeks ago)",
+   "Rami, a 25-year-old pharmacist recovering from ACL reconstruction, brings a referral note from his surgeon requesting open-chain terminal knee extension with heavy ankle weights at Week 6, which places excessive anterior shear strain on a healing hamstring graft. Criticizing the surgeon in front of Rami would undermine patient trust, yet blindly following an unsafe load risks graft laxity. Quality 16 requires cooperating with healthcare team members toward the patient's beneficence. You tactfully phone the surgeon to discuss current biomechanical graft-healing timelines and agree on closed-chain quadriceps loading.",
+   "My surgeon wrote heavy ankle weights on the slip, but you're telling me squats and step-ups are safer right now. Who am I supposed to listen to?"],
+
+  ["Second Opinion & Itemized Billing Request", "Patient Rights", "Right 4 (Second Consultation, Medical Records & Itemized Bill)", "Dina Kamal", "38 yrs", "167 cm / 64 kg", "HR Manager", "Pilates", "Cairo, Egypt", "None", "Chronic cervical discogenic pain (C5-C6)", "None",
+   "Dina, a 38-year-old HR manager who has completed eight sessions of cervical traction and postural therapy, notices minimal improvement and asks for copies of her goniometry records, an itemized breakdown of modality charges, and a referral for a second clinical opinion. The clinic receptionist hesitates, claiming records belong solely to the facility and that seeking a second opinion shows distrust. Under Patient Right 4, every patient has the legal and ethical right to obtain copies of medical records, receive full billing details, and seek a second consultation without obstruction.",
+   "I've paid for eight sessions and want my progress measurements and itemized receipt so I can consult another spine specialist. Why is reception refusing?"],
+
+  ["Exhausted PT Student & Physical Stamina Duty", "PT Qualifications", "Qualities 3, 17 & 18 (Physical Stamina, Sound Judgment Under Stress)", "Sami Youssef", "67 yrs", "178 cm / 92 kg", "Retired Farmer", "None", "Fayoum, Egypt", "None", "Bilateral total knee arthroplasty (Day 3 inpatient ambulation)", "Bilateral TKA (3 days ago)",
+   "After working a double shift on your feet with skipped meals and poor sleep, you are assigned to assist Sami, a 67-year-old patient weighing 92 kg, with his first standing transfer following bilateral total knee arthroplasty. You feel dizzy and fatigued, and no gait belt or second assistant is beside the bed. Quality 18 highlights that physical therapists require physical stamina, good personal health, and sound judgment in stressful situations to protect both patient and clinician. Recognizing your fatigue, you summon a rehabilitation aide and use a transfer belt before standing the patient.",
+   "I'm nervous to put weight on both new knees at once—are you sure you can hold me steady if my legs buckle?"],
+
+  ["Adolescent Boxer Concealing Concussion Symptoms", "PT Qualifications", "Qualities 4, 5 & 15 (Professional Limits, Honesty, Patient Safety)", "Ali Gamal", "17 yrs", "175 cm / 69 kg", "High School Student", "Amateur Boxing", "Cairo, Egypt", "None", "Post-concussion vestibular dysfunction & cervical strain", "None",
+   "Seventeen-year-old Ali is referred for cervical muscle strain after an amateur boxing match, but during oculomotor and balance testing you observe nystagmus, photophobia, and delayed reaction time. Ali admits he was knocked down in sparring two days ago and begs you not to document concussion signs because his regional tournament is in five days. Allowing an athlete with unresolved second-impact brain vulnerability to box risks fatal cerebral edema. Upholding honesty, clinical ethics, and professional limits, you immediately remove him from contact clearance and refer him to a neurologist.",
+   "It's just a stiff neck and a slight headache! If you write 'concussion' in my file, the federation bans me for a month."],
+
+  ["Pregnant Runner & Informed Exercise Alternatives", "Patient Rights", "Right 2 (1/2) (Clear Explanation of Benefits, Risks & Alternatives)", "Nourhan Tarek", "29 yrs", "166 cm / 65 kg", "Architect", "Distance Running", "Alexandria, Egypt", "None", "Pregnancy-related pelvic girdle pain (symphysis pubis dysfunction, 26 weeks)", "None",
+   "Nourhan, a 29-year-old architect at 26 weeks gestation, visits your women's health physical therapy unit with sharp anterior pelvic girdle pain aggravated by single-leg stance and running. She wants a complete explanation of her diagnosis, whether pelvic floor and deep core stabilization will harm her baby, what happens if she leaves it untreated, and safe aerobic alternatives to road running. Under Right 2 (1/2), you must provide a transparent, jargon-free explanation of proposed interventions, expected outcomes, risks of non-treatment, and safe aquatic/stationary cycling options.",
+   "I'm terrified of hurting the baby, but sitting completely still makes my back lock up. What are my safe options for staying active?"],
+
+  ["Belmont Justice: Excluding Rural Elderly From Study", "Research Ethics", "Belmont Report Principle 3 (Justice & Equitable Subject Selection)", "Fatma Hassan", "68 yrs", "156 cm / 70 kg", "Homemaker", "None", "Beni Suef, Egypt", "None", "Chronic non-specific low back pain", "None",
+   "A university rehabilitation research team is testing a subsidized tele-rehabilitation app for chronic low back pain and decides to recruit only young, affluent urban smartphone users while systematically excluding older rural patients like Fatma who travel two hours for care. When Fatma asks to join the program, she is told elderly patients 'mess up digital compliance metrics.' Under the Belmont Report's principle of Justice, subject selection must be equitable and include all groups who stand to benefit from the research rather than unfairly excluding vulnerable populations.",
+   "My daughter has a smartphone and can help me log in every day. Why are younger patients allowed into the free back program while people my age are turned away?"],
+
+  ["Clinic Noise, Smoking & Electrical Equipment Rules", "Patient Rights", "Patient Responsibilities 6, 7 & 10 (Respect Facility Rules & Others)", "Wael Shawky", "36 yrs", "179 cm / 86 kg", "Sales Executive", "Padel Tennis", "Cairo, Egypt", "None", "Right lateral epicondylalgia (Tennis elbow)", "None",
+   "Wael, a 36-year-old sales executive receiving ultrasound and eccentric wrist extensor therapy for lateral epicondylalgia, repeatedly takes loud speakerphone calls in the quiet electrotherapy bay, plugs his personal laptop charger into a dedicated medical-grade outlet next to an interferential unit, and steps onto the clinic balcony to smoke an e-cigarette. Under Patient Responsibilities 6, 7, and 10, patients are obligated to treat others with respect, follow facility rules regarding noise, smoking, and electrical equipment, and respect the safety and property of the clinic.",
+   "I'm running a business call while my arm is hooked up to the machine—what's the big deal about plugging my laptop into the wall socket?"],
+
+  ["Wheelchair Basketball Player & Discriminatory Access", "Patient Rights", "Right 1 (Access to Care Without Disability Discrimination)", "Khaled Mansour", "26 yrs", "172 cm / 68 kg", "Graphic Illustrator", "Wheelchair Basketball", "Giza, Egypt", "None", "Overuse bicipital tendinitis & scapular dyskinesis", "T6 spinal cord injury (2019)",
+   "Khaled, a 26-year-old competitive wheelchair basketball player, books an assessment at a private sports physical therapy clinic for overuse bicipital tendinitis. Upon arrival, he discovers the treatment plinths are fixed at high non-adjustable heights and the staff suggests he go to a 'charity disability center' because transferring him takes too much effort. Under Patient Right 1, every individual has the right to receive care meeting the highest standards regardless of disability or mobility status. Refusing or offering substandard care due to disability is both unethical and discriminatory.",
+   "I'm a competitive athlete paying the exact same clinic fee as everyone else. Why are you telling me to go to a charity hospital instead of lowering the treatment table?"],
+
+  ["IRB Approval & Compensation for Research Injury", "Research Ethics", "Ethics Committee/IRB & Six Norms of Research (Norms 1, 2, 5 & 6)", "Heba Naguib", "34 yrs", "164 cm / 61 kg", "Biology Teacher", "Recreational Tennis", "Mansoura, Egypt", "None", "Subacute ankle inversion sprain", "None",
+   "A private physical therapy center launches an experimental high-load eccentric protocol on patients with acute ankle sprains without submitting the protocol to an Institutional Review Board (IRB) or Ethics Committee. During testing, Heba sustains a recurrent ligament tear and is told the clinic bears zero medical or financial responsibility for study-related injuries. Under Research Ethics Norms, every human study requires prior IRB review to verify valid design, researcher competence, risk-benefit balance, and clear compensation/care provisions if a participant is injured.",
+   "I tore my ankle again during your experimental jump test, and now reception says I have to pay out-of-pocket for my MRI. Who is responsible here?"],
+
+  ["Student Observing Intimate Pelvic/Hip Exam Without Consent", "Patient Rights", "Right 2 & Right 5 (Informed Consent & Privacy/Discreet Care)", "Mona El-Shazly", "41 yrs", "161 cm / 66 kg", "Accountant", "Walking", "Alexandria, Egypt", "None", "Deep gluteal syndrome & piriformis entrapment", "None",
+   "Mona, a 41-year-old accountant, arrives for hip and deep gluteal palpation and myofascial release. Without asking Mona's permission, the clinical instructor brings four undergraduate students behind the curtain during draping and physical examination. Mona feels exposed and uncomfortable discussing her symptoms in front of an unannounced audience. Under Patient Right 2 (right to know who is involved in care) and Right 5 (privacy and discreet examination), patients must be asked for explicit consent before students or observers participate in their care.",
+   "I wasn't told there would be four students watching my hip examination behind the curtain. Can they please step outside?"],
+
+  ["Over-Treating Insured Patient for Financial Gain", "PT Qualifications", "Qualities 4, 5 & 15 (Honesty, Professional Limits, Code of Ethics)", "Ashraf Fouad", "45 yrs", "177 cm / 81 kg", "IT Consultant", "Cycling", "Cairo, Egypt", "None", "Resolved mild mechanical neck pain (Full ROM, 0/10 pain)", "None",
+   "Ashraf, a 45-year-old IT consultant with comprehensive corporate health insurance, has completed six sessions of cervical stabilization and now demonstrates full pain-free range of motion, normal strength, and independent self-management. The clinic owner instructs you to schedule 12 additional electrotherapy sessions because 'his insurance pays automatically without question.' Quality 5 (Honesty—not cheating or stealing in practice) and Quality 15 (Code of Ethics) strictly prohibit unnecessary over-utilization of services. You must discharge Ashraf ethically with a home maintenance plan.",
+   "My insurance covers 20 sessions a year anyway—do I really need to keep coming three times a week if my neck feels completely fine?"],
+
+  ["Missed Appointments & Treatment Plan Accountability", "Patient Rights", "Patient Responsibilities 3, 4 & 5 (Understanding, Following Plan & Keeping Appointments)", "Tamer Lotfy", "33 yrs", "183 cm / 85 kg", "Restaurant Owner", "Amateur Squash", "Alexandria, Egypt", "None", "Post-op Achilles tendon repair (Week 10 progressive loading)", "Open Achilles repair (10 weeks ago)",
+   "Tamer, a 33-year-old squash player recovering from Achilles tendon repair, misses four consecutive scheduled physical therapy appointments without notice, skips his home eccentric heel-drop exercises, and then demands an accelerated return-to-court clearance while blaming the clinic for his persistent calf atrophy. Under Patient Responsibilities 3, 4, and 5, recovery is a partnership requiring the patient to report if they do not understand instructions, adhere to the agreed treatment plan, and keep scheduled appointments.",
+   "It's been almost three months since my surgery and my calf is still weak. Why haven't you cleared me to play squash yet?"],
+
+  ["Plagiarism in Clinical Case Presentation", "Research Ethics", "Research Misconduct (Plagiarism) & Academic Integrity", "Yara Hossam", "20 yrs", "163 cm / 55 kg", "Level 1 PT Student", "Volleyball", "Cairo, Egypt", "None", "Academic ethics case review", "None",
+   "While preparing a Level 1 group presentation on communication ethics in cardiac rehabilitation, a student copies three paragraphs and an outcome table verbatim from an international physical therapy journal without quotation marks or citations, claiming they wrote the summary themselves. Under Research Ethics rules, plagiarism is the appropriation of another person's ideas, processes, results, or words without giving appropriate credit. Proper paraphrasing and transparent citation are mandatory ethical standards for all healthcare students and clinicians.",
+   "We changed a few words in the introduction and left the author's name off the slide so it looks cleaner. Does that still count as plagiarism?"],
+
+  ["Pediatric Burn Survivor & Patience With Fearful Child", "PT Qualifications", "Qualities 1, 7, 10 & 18 (Patience, Compassion, Enthusiasm, Communication)", "Hamza Sherif", "7 yrs", "120 cm / 23 kg", "2nd Grade Student", "Football", "Ismailia, Egypt", "None", "Deep partial-thickness right axilla/elbow burn scar contracture", "Split-thickness skin graft (5 weeks ago)",
+   "Seven-year-old Hamza is referred for scar tissue mobilization and shoulder abduction stretching following a kitchen burn and skin graft. Stretching healing burn tissue is uncomfortable, and Hamza cries, pulls away, and delays the session for 20 minutes out of fear. Getting visibly irritated or forcing rapid passive stretches would traumatize the child and damage his trust. Applying Quality 7 (Patience—accepting delay or annoyance without complaint) and play-based enthusiasm helps Hamza gradually tolerate active-assisted overhead reaching.",
+   "Don't pull my arm! Last time it hurt so much when the skin stretched—I want to go home!"],
+
+  ["Truthful Transfer When Needs Exceed Clinic Capability", "Patient Rights", "Right 2 (2/2) (Right to Be Informed Truthfully When Needs Exceed Capability)", "Adel Mansour", "51 yrs", "175 cm / 83 kg", "Accountant", "None", "Sohag, Egypt", "None", "Complex post-burn hand contractures & custom dynamic splinting", "Flexor tendon tenolysis",
+   "Adel, a 51-year-old accountant, visits a small general outpatient clinic seeking specialized dynamic hand splinting and micro-rehabilitation after complex flexor tendon tenolysis. Your clinic lacks certified hand therapy equipment, thermoplastic splinting ovens, and specialized hand rehabilitation expertise. Holding onto the patient for routine ultrasound instead of referring him wastes his critical early mobilization window. Under Right 2 (2/2), patients have the explicit right to be informed truthfully when their clinical needs exceed the facility's capability of care.",
+   "Can't you just use hot packs and general finger exercises here instead of sending me to the specialized hand center in the city?"],
+
+  ["Harassment-Free Safe Environment for Junior Therapist", "Patient Rights", "Right 3 & Responsibility 6 (Safe Environment & Mutual Respect)", "Rania Fawzy", "26 yrs", "166 cm / 59 kg", "Junior Physical Therapist", "Running", "Cairo, Egypt", "None", "Clinical workplace safety & mutual dignity scenario", "None",
+   "During an evening outpatient session for lumbar stabilization, a male patient repeatedly makes inappropriate personal remarks and invades the personal space of Rania, a junior female physical therapist, ignoring her polite requests to maintain professional distance. Under Patient Right 3 and Patient Responsibility 6, clinical care must occur in a safe environment free from any form of verbal or physical harassment, and patients must treat staff with respect. Rania has the right to pause treatment, involve a senior supervisor, and transfer the patient's care.",
+   "I was just joking around during my back exercises—you're being way too sensitive!"],
+
+  ["Rural Community Health Camp & Adaptability", "PT Qualifications", "Qualities 2, 6, 17 & 18 (Adaptability, Community Needs, Cultural Sensitivity)", "Sayed Abdel-Naby", "59 yrs", "169 cm / 72 kg", "Agricultural Farmer", "None", "Kafr El-Sheikh, Egypt", "None", "Chronic lumbar spondylosis & ergonomic lifting strain", "None",
+   "You volunteer at a mobile rural physical therapy outreach clinic where Sayed, a 59-year-old farmer, presents with chronic low back pain from repetitive hoeing and lifting heavy irrigation pumps. Without electric plinths, gym machines, or printed English handouts, you must adapt to the community setting (Qualities 17 & 18). Using local wooden stools, pictorial Arabic lifting guides, and task-specific ergonomic modifications tailored to farm work demonstrates strong clinical adaptability and respect for community traditions.",
+   "I can't afford gym equipment or stop farming during harvest season. Show me how to protect my back using what I have in the field."],
+
+  ["Unqualified Assistant Performing Dry Needling", "PT Qualifications", "Qualities 4, 15 & 16 (Professional Limits, Scope of Practice, Supervision)", "Bassem Nader", "39 yrs", "180 cm / 82 kg", "Banker", "Tennis", "Giza, Egypt", "None", "Upper trapezius myofascial trigger points", "None",
+   "In a busy private clinic, a senior therapist asks a Level 1 physical therapy student to perform invasive dry needling on Bassem's upper trapezius trigger points while the therapist steps out for lunch. Performing invasive procedures without statutory licensure, competence, or direct supervision violates Quality 4 (Professional Limits) and exposes the patient to pneumothorax risk. Ethical practice requires immediately declining tasks beyond your legal training scope and ensuring a licensed practitioner performs the intervention.",
+   "The senior doctor told you to put the needles in my shoulder so I don't have to wait—go ahead, I'm in a hurry!"],
+
+  ["Belmont Beneficence: Risk-Benefit in High-Load Study", "Research Ethics", "Belmont Report Principle 2 (Beneficence) & Norm 3 (Risk-Benefit Assessment)", "Omnia Gamal", "44 yrs", "165 cm / 67 kg", "Nurse", "Walking", "Tanta, Egypt", "None", "Subacute cervical radiculopathy", "None",
+   "A graduate researcher proposes testing maximal weighted cervical traction (25 kg) on patients with acute cervical radiculopathy to measure nerve root decompression speed, despite literature showing high risk of ligamentous injury and neurological worsening. Under the Belmont Report principle of Beneficence and Research Norm 3, investigators must maximize potential benefits and strictly minimize physical, psychological, and social harm using validated safe protocols.",
+   "If 10 kg of traction helps a little, won't 25 kg prove our hypothesis twice as fast for the conference paper?"],
+
+  ["Controlling Emotional Reaction to Angry Family Member", "PT Qualifications", "Qualities 1, 7, 8 & 13 (Emotional State Control, Patience, Tact)", "Shady Morcos", "48 yrs", "174 cm / 80 kg", "Shopkeeper", "None", "Alexandria, Egypt", "None", "Post-op total hip arthroplasty (Dislocation precautions)", "Right posterior approach THA (5 days ago)",
+   "Shady's brother storms into the rehabilitation ward shouting angrily at you because Shady was not discharged home on Day 4, accusing the physical therapy team of delaying his recovery. Reacting with anger or matching his volume would escalate conflict and distress nearby patients. Quality 13 (Emotional State) requires controlling emotional reactions, staying calm, and tactfully explaining hip dislocation precautions and safe stair-climbing criteria required prior to discharge.",
+   "Why are you keeping my brother in the hospital when his neighbor went home three days after hip surgery?!"],
+
+  ["Family Companion Right During Pediatric Assessment", "Patient Rights", "Right 4 & Right 3 (Right to Companion & Safe Care for Small Child)", "Malak Amr", "4 yrs", "102 cm / 16 kg", "Preschool Child", "None", "Cairo, Egypt", "Peanuts", "Congenital muscular torticollis & mild plagiocephaly", "None",
+   "Four-year-old Malak arrives for gentle cervical stretching and neck strengthening with her mother. A new receptionist tells the mother she must wait outside in the street lobby because 'parents distract the therapist.' Under Patient Right 4, patients—especially young children and dependents—have the right to have a family member or chosen companion present during care. Including the mother also allows her to learn safe home positioning and stretching techniques.",
+   "Malak cries uncontrollably whenever I leave the room, and I need to watch how you stretch her neck so I can do it safely at home."],
+
+  ["Power of Observation Spotting Autonomic Dysreflexia", "PT Qualifications", "Qualities 6, 11 & 18 (Power of Observation, Knowledge, Sound Judgment)", "Mostafa Zaki", "30 yrs", "179 cm / 74 kg", "Wheelchair Athlete", "Wheelchair Racing", "Port Said, Egypt", "None", "C6 complete spinal cord injury (Autonomic dysreflexia episode)", "C6 cervical fusion (2021)",
+   "During passive lower-limb range-of-motion exercises for Mostafa, a 30-year-old athlete with a C6 spinal cord injury, your power of observation notices sudden profuse facial flushing, pounding headache, goosebumps above the lesion level, and nasal congestion. Recognizing these classic signs of life-threatening autonomic dysreflexia triggered by a kinked urinary catheter tube, you immediately sit him upright, check and unkink the catheter drainage, monitor blood pressure, and alert emergency medical staff.",
+   "Suddenly my head feels like it's going to explode and my face is burning hot—what is happening to me?!"],
+
+  ["Honest Progress Reporting to Insurance & Employer", "PT Qualifications", "Qualities 5 & 15 (Honesty in Statements & Ethical Integrity)", "Hany Abdel-Malak", "37 yrs", "176 cm / 84 kg", "Delivery Driver", "None", "Giza, Egypt", "None", "Recovered lumbar muscle strain (Full return-to-work capacity)", "None",
+   "Hany, a 37-year-old delivery driver, has fully recovered from an acute lumbar strain and passes all functional lifting and driving tests without pain. He asks you to write an official disability certificate stating he cannot work for another two months so he can collect paid injury leave while renovating his apartment. Quality 5 mandates complete honesty in a physical therapist's statements, reports, and documentation. Falsifying a medical certificate is illegal and unethical.",
+   "Just write that my back still spasms when I sit for 30 minutes—it won't cost you anything and I get two extra months of paid leave!"],
+
+  ["Allergy Reporting & Conductive Gel Safety", "Patient Rights", "Patient Responsibilities 1 & 2 (Reporting Allergies & Symptom Changes)", "Nermine Salah", "28 yrs", "164 cm / 57 kg", "Pharmacist", "Swimming", "Alexandria, Egypt", "Severe contact dermatitis to parabens & adhesive tape", "Supraspinatus calcific tendinitis",
+   "Nermine, a 28-year-old pharmacist, fails to mention her severe contact allergy to paraben-based gels and kinesiology tape adhesives on her intake form. Midway through therapeutic ultrasound and kinesio-taping, she develops intense itching and erythema beneath the tape. Under Patient Responsibilities 1 and 2, patients must accurately disclose known allergies and immediately report new skin reactions or symptoms so the therapist can switch to hypoallergenic media.",
+   "I forgot to write down that adhesive tapes give me hives—my shoulder is starting to burn underneath the strips right now!"],
+
+  ["Cultural Modesty & Same-Gender Therapist Request", "Patient Rights", "Right 3 & Quality 2 (Respect Personal Beliefs, Values & Dignity)", "Amina El-Gendy", "46 yrs", "160 cm / 69 kg", "Homemaker", "None", "Damietta, Egypt", "None", "Chronic thoracic kyphosis & scapular pain", "None",
+   "Amina, a 46-year-old woman observing strict religious modesty, requests a female physical therapist and a private treatment room with closed curtains for thoracic spine palpation and taping. Respecting personal beliefs and values (Right 3 and Quality 2) is fundamental to patient-centered care. Accommodating her request respectfully without judgment builds trust and ensures full therapeutic cooperation.",
+   "I feel much more comfortable having a female specialist examine my upper back in a private room. Is that possible?"],
+
+  ["Youth Soccer Player & Growth Plate (Sever's Disease)", "PT Qualifications", "Qualities 1, 6 & 9 (Scientific Knowledge, Communication, Creative Activity Modification)", "Adam Sherif", "12 yrs", "152 cm / 44 kg", "6th Grade Student", "Youth Academy Football", "Cairo, Egypt", "None", "Bilateral calcaneal apophysitis (Sever's disease)", "None",
+   "Twelve-year-old Adam plays striker for two youth football academies six days a week and presents with bilateral heel pain aggravated by sprinting on artificial turf. Using strong anatomical and physiological knowledge (Quality 6), you explain traction apophysitis at the open calcaneal growth plate to Adam and his parents. Instead of banning all activity—which causes frustration—you creatively substitute swimming, upper-body drills, heel cups, and gentle calf stretching until the growth flare subsides.",
+   "If I stop playing football completely, my coach will give my striker jersey to someone else! Isn't there anything I can still do?"],
+
+  ["Informed Consent for Dry Needling & Pneumothorax Risk", "Patient Rights", "Right 2 (1/2 & 2/2) (Informed Consent & Explanation of Potential Drawbacks)", "Sherif Osman", "40 yrs", "182 cm / 80 kg", "Pilot", "Triathlon", "Alexandria, Egypt", "None", "Rhomboid & thoracic paraspinals myofascial pain", "None",
+   "Sherif, a 40-year-old commercial airline pilot, is recommended dry needling for stubborn rhomboid trigger points. Because thoracic needling carries rare but serious risks (such as pneumothorax, which would temporarily ground a pilot from flying due to cabin pressure changes), Right 2 requires explaining potential drawbacks, likelihood of success, and non-invasive alternatives (manual ischemic pressure, cupping, stretching) before obtaining explicit informed consent.",
+   "Wait—if there is even a tiny risk of lung puncture from a needle near my ribs, I could lose my aviation medical license! What are the non-needle alternatives?"],
+
+  ["Humor & Positivity in Long-Term Burnout Rehab", "PT Qualifications", "Qualities 10, 12 & 14 (Enthusiasm, Desire to Help, Appropriate Humor)", "Mazen Talaat", "23 yrs", "176 cm / 70 kg", "Engineering Student", "Basketball", "Mansoura, Egypt", "None", "Post-op tibial plateau fracture (Month 4 gait & agility retraining)", "ORIF left tibial plateau (4 months ago)",
+   "Mazen, a 23-year-old engineering student in Month 4 of grueling tibial plateau rehabilitation, hits a psychological plateau and feels discouraged by slow single-leg hop progress. Quality 14 notes that genuine cheerfulness and appropriate, kind humor—grounded in patience and humanity—are infectious and relieve clinical tension without mocking the patient. Combining encouraging warmth with gamified balance targets reignites Mazen's motivation.",
+   "Four months of rehab and I still hop like a penguin! Honestly, I'm tired of looking at these balance cones."],
+
+  ["Group Research Ethics: IRB & Vulnerable Prisoners/Students", "Research Ethics", "Belmont Report (Voluntary Informed Consent Without Undue Inducement)", "Salma & Level 1 Cohort", "19 yrs", "167 cm / 60 kg", "University PT Students", "Volleyball", "Cairo, Egypt", "None", "Research recruitment ethics scenario", "None",
+   "A teaching assistant announces that Level 1 physical therapy students who volunteer as subjects for his painful electrical stimulation study will receive 10 bonus exam marks, while non-participants will receive zero bonus points. Under Research Norm 5 (Voluntary Informed Consent) and the Belmont Report, consent must be completely free from coercion or undue inducement, especially when power dynamics exist between instructors and students.",
+   "I hate electrical shocks, but if I don't volunteer for the TA's experiment, everyone else gets 10 extra marks ahead of me!"],
+
+  ["Confidentiality of HIV/Hepatitis Status in Rehab Gym", "Patient Rights", "Right 1 & Right 5 (Non-Discriminatory Access & Strict Medical Confidentiality)", "Hossam El-Deen", "44 yrs", "175 cm / 76 kg", "Chef", "Swimming", "Alexandria, Egypt", "None", "Post-op lumbar microdiscectomy & Hepatitis C positive status", "L5-S1 microdiscectomy (3 weeks ago)",
+   "Hossam, a 44-year-old chef recovering from lumbar microdiscectomy, discloses his controlled Hepatitis C status on his confidential medical chart. A colleague suggests writing 'INFECTIOUS — WEAR DOUBLE GLOVES' in red marker on the public gym whiteboard to warn staff. Doing so violates Right 5 (confidentiality of medical records) and Right 1 (dignified care without stigma). Universal standard precautions apply equally to all patients without publicly exposing private diagnoses.",
+   "I trusted this clinic with my medical history—why would anyone put a warning sign next to my name on the gym board?"],
+
+  ["Elderly Osteoporotic Kyphosis & Safe Exercise Choice", "PT Qualifications", "Qualities 4, 6 & 18 (Knowledge, Professional Limits, Sound Clinical Judgment)", "Soad Abdel-Aziz", "76 yrs", "154 cm / 52 kg", "Retired Seamstress", "None", "Tanta, Egypt", "None", "Severe postmenopausal osteoporosis (T-score -3.4) & thoracic wedge fractures", "None",
+   "Soad, a 76-year-old woman with severe osteoporosis (T-score -3.4) and prior thoracic compression fractures, joins a group back class where a fitness instructor tells her to perform loaded spinal flexion sit-ups and toe-touches. Applying Quality 6 (biomechanical & pathological knowledge) and sound judgment, you immediately intervene to replace spinal flexion with safe axial extension, wall angels, and weight-bearing balance training to prevent anterior vertebral fractures.",
+   "The group trainer told me sit-ups will strengthen my stomach and straighten my curved back—why are you stopping me?"],
+
+  ["Financial Transparency & Refusal of Unaffordable Care", "Patient Rights", "Right 4 & Responsibility 9 (Billing Details & Financial Accountability)", "Khaled Amer", "50 yrs", "173 cm / 82 kg", "Small Business Owner", "None", "Zagazig, Egypt", "None", "Chronic frozen shoulder (Adhesive capsulitis)", "None",
+   "Khaled, a 50-year-old shop owner paying out-of-pocket for adhesive capsulitis rehabilitation, asks for a clear upfront cost estimate before starting a 6-week mobilization program so he can plan his finances responsibly. Under Patient Right 4, he is entitled to full billing transparency; under Patient Responsibility 9, he is accountable for paying agreed charges. Providing a transparent schedule and teaching effective home pendulum/wand exercises respects both his rights and financial reality.",
+   "I want to commit to the full treatment plan and pay every pound honestly, so please tell me the exact cost per session upfront."],
+
+  ["Comprehensive Ethical & Clinical Decision Synthesis", "General PT Ethics", "All 18 PT Qualifications, 5 Patient Rights & 10 Responsibilities", "Nader El-Mansy", "20 yrs", "179 cm / 72 kg", "University Student", "Competitive Tennis", "Cairo, Egypt", "None", "Acute right wrist extensor & TFCC sprain before tournament", "None",
+   "Nader, a 20-year-old university tennis player, arrives with his father complaining of acute ulnar-sided right wrist pain two weeks before an inter-university tournament. His family makes healthcare decisions collaboratively, requiring respect for family autonomy alongside clear education. Clinical testing shows a triangular fibrocartilage complex (TFCC) sprain requiring three full weeks of progressive rehabilitation. Nader demands exclusive daily access to the clinic's single high-power laser unit ahead of waiting post-op patients so he can play in two weeks. After explaining fairness in resource allocation, evidence-based tissue healing timelines, and guided therapeutic exercises, Nader returns at Week 2 with reduced pain—still requiring one final week of proprioceptive loading before safe competitive play.",
+   "My wrist feels way better after two weeks of your exercises! My father and I are talking about whether I can enter the tournament this weekend—what's your honest advice?"]
+];
+
+// Build 50 structured cases with rich EHR and 10 contextual questions each (500 total questions)
+const CASES = RAW_CASES.map((c, idx) => {
+  const id = idx + 1;
+  const [title, module, ref, name, age, hw, job, sport, city, allergy, history, surgery, story, patientQuote] = c;
+  const isChild = parseInt(age) < 18;
+  const roleLabel = isChild ? `${name}'s Parent/Guardian` : name;
+
+  const questions = [
+    {
+      q: `In Case #${id} (${name}), which primary ethical or professional framework from the course lectures governs your initial clinical response?`,
+      opts: [
+        `${ref}`,
+        "Prioritizing clinic revenue and VIP requests over clinical judgment",
+        "Ignoring patient or family values to enforce rapid discharge",
+        "Delegating clinical diagnosis to untrained administrative staff"
+      ],
+      ans: 0,
+      why: `This scenario directly applies ${ref}, ensuring safe, ethical, and patient-centered physical therapy.`
+    },
+    {
+      q: `Reviewing ${name}'s Electronic Patient File (${age}, ${sport !== 'None' ? sport : job}), what critical clinical detail must shape your risk-benefit assessment?`,
+      opts: [
+        `Medical history of "${history}" and allergy profile (${allergy})`,
+        "Only the patient's residential city and height",
+        "Assuming zero contraindications without screening",
+        "Skipping baseline functional measurements"
+      ],
+      ans: 0,
+      why: `Safe clinical reasoning (Quality 6 & 11) integrates the patient's exact diagnosis (${history}), functional demands (${sport !== 'None' ? sport : job}), and allergy status (${allergy}).`
+    },
+    {
+      q: `How should you apply the Patient Right to Information (Right 2) when counseling ${roleLabel}?`,
+      opts: [
+        "Explain the diagnosis, proposed PT plan, expected recovery timeline, risks of non-treatment, and safe alternatives clearly",
+        "Withhold recovery timelines so the patient keeps booking indefinite sessions",
+        "Use complex Latin anatomical jargon without checking comprehension",
+        "Guarantee a 100% immediate cure regardless of tissue healing physiology"
+      ],
+      ans: 0,
+      why: "Patient Right 2 mandates transparent, understandable communication of benefits, drawbacks, prognosis, non-treatment risks, and alternatives."
+    },
+    {
+      q: `Which essential qualification of a physical therapist (Lecture 1) is most critical to prevent clinical harm in ${name}'s scenario?`,
+      opts: [
+        "Respecting professional limits, scientific knowledge, and sound clinical judgment over external pressure",
+        "Blindly fulfilling every modality request made by coaches, relatives, or management",
+        "Rushing through assessment to finish the schedule early",
+        "Avoiding documentation of abnormal clinical signs"
+      ],
+      ans: 0,
+      why: "Qualities 4, 5, 6, and 18 require knowing what you may and may not do, telling the truth, and prioritizing patient safety above outside pressure."
+    },
+    {
+      q: `Under the Five Patient Rights (Lecture Part B), how must ${name}'s dignity, privacy, and participation be protected?`,
+      opts: [
+        "Conduct consultations discreetly, respect personal/cultural values, and involve the patient/guardian in care decisions",
+        "Discuss the case openly in the waiting room to save time",
+        "Deny requests for a family companion or second opinion",
+        "Publicly label sensitive medical conditions on clinic boards"
+      ],
+      ans: 0,
+      why: "Patient Rights 3, 4, and 5 safeguard respectful, culturally sensitive, confidential care and active patient participation."
+    },
+    {
+      q: `What corresponding Patient Responsibility (Lecture Part B) applies to ${roleLabel} during this episode of care?`,
+      opts: [
+        "Providing accurate health history/allergies, asking questions when unclear, following the agreed plan, and respecting clinic rules",
+        "Demanding priority access over scheduled emergencies",
+        "Concealing symptoms or medications to obtain premature clearance",
+        "Expecting full recovery while skipping scheduled sessions"
+      ],
+      ans: 0,
+      why: "Healthcare is a two-way partnership: the 10 Patient Responsibilities require honesty, adherence, communication, and mutual respect."
+    },
+    {
+      q: `If an external party (coach, relative, or administrator) pressures you to compromise standard care for ${name}, what is the ethical action?`,
+      opts: [
+        "Uphold the PT Code of Ethics, differentiate clinical from ethical obligations, and advocate for the patient's beneficence",
+        "Alter the clinical report to satisfy the external party",
+        "Argue loudly in front of other patients in the treatment gym",
+        "Abandon the patient without explanation or referral"
+      ],
+      ans: 0,
+      why: "Quality 5 (Honesty), Quality 13 (Emotional State Control), and Quality 15 (Code of Ethics) require calm, principled advocacy."
+    },
+    {
+      q: `How does the Belmont Report principle of Beneficence apply to ${name}'s rehabilitation plan?`,
+      opts: [
+        "Maximize therapeutic functional benefit while strictly minimizing physical, psychological, and social harm",
+        "Use unproven high-risk interventions without risk-benefit evaluation",
+        "Select treatments solely based on equipment novelty",
+        "Ignore long-term reinjury risks for short-term performance"
+      ],
+      ans: 0,
+      why: "Beneficence requires careful risk-benefit assessment and evidence-based procedures that protect the patient from harm."
+    },
+    {
+      q: `When collaborating with physicians, nurses, or family members in ${name}'s case, which PT quality ensures optimal outcomes?`,
+      opts: [
+        "Quality 16 (Teamwork) & Quality 1 (Clear, respectful interdisciplinary communication for patient beneficence)",
+        "Criticizing other healthcare providers in front of the patient",
+        "Working in isolation without sharing red-flag findings",
+        "Refusing to adapt the exercise program to the patient's daily environment"
+      ],
+      ans: 0,
+      why: "Quality 16 emphasizes cooperative teamwork focused on patient beneficence, paired with tactful communication."
+    },
+    {
+      q: `Before concluding ${name}'s session, what documentation and follow-up standard fulfills both legal and ethical duties?`,
+      opts: [
+        "Record objective measurements honestly, verify home-program comprehension, and schedule timely re-evaluation",
+        "Copy-paste identical notes without examining the patient",
+        "Refuse the patient access to copies of their own progress records",
+        "Discharge the patient without discussing warning signs or follow-up"
+      ],
+      ans: 0,
+      why: "Accurate, honest documentation (Quality 5) and transparent access to records (Right 4) uphold legal accountability and continuity of care."
+    }
+  ];
+
+  return {
+    id, title, module, ref, name, age, hw, job, sport, city, allergy, history, surgery, story, patientQuote, roleLabel, questions
+  };
+});
+
+// App State
+let state = JSON.parse(localStorage.getItem("osteoCodeV2") || "null") || {
+  username: "",
+  group: "PT-L1-ALPHA",
+  title: "Level 1 PT Scholar",
+  xp: 0,
+  streak: 1,
+  lastDay: new Date().toDateString(),
+  completedCases: {}, // { caseId: bestScore }
+  answers: {}, // { "caseId_qIdx": chosenIdx }
+  peers: [
+    { name: "Dr_Aya_Benchmark", title: "Course Standard", xp: 1250, solved: 15 },
+    { name: "Sara_PT1", title: "Level 1 PT Scholar", xp: 640, solved: 8 },
+    { name: "Omar_Ortho", title: "Orthopedic Ethics Trainee", xp: 420, solved: 5 }
+  ]
+};
+
+let currentFilter = "ALL";
+let activeCaseId = 1;
+let activeQIdx = 0;
+let aiMode = "patient";
+let chatHistory = {};
+let rushInterval = null;
+let rushTime = 45;
+let rushStreak = 1;
+let rushQ = null;
+
+function saveState() {
+  localStorage.setItem("osteoCodeV2", JSON.stringify(state));
+  updateHeader();
+}
+
+function startApp() {
+  const u = document.getElementById("inpUser").value.trim();
+  if (!u) { alert("Please enter your Username first!"); return; }
+  state.username = u;
+  state.group = document.getElementById("inpGroup").value.trim() || "PT-L1-ALPHA";
+  state.title = document.getElementById("inpTitle").value;
+
+  const today = new Date().toDateString();
+  if (state.lastDay !== today) {
+    state.streak += 1;
+    state.lastDay = today;
+  }
+  saveState();
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("mainApp").classList.remove("hidden");
+  renderCases();
+  renderLeaderboard();
+  renderMatrix();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  // Handle shared challenge URL parameter (?case=X)
+  const params = new URLSearchParams(window.location.search);
+  const sharedCase = parseInt(params.get("case"));
+  if (sharedCase >= 1 && sharedCase <= 50) activeCaseId = sharedCase;
+
+  if (state.username) {
+    document.getElementById("inpUser").value = state.username;
+    document.getElementById("inpGroup").value = state.group;
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    updateHeader();
+    renderCases();
+    renderLeaderboard();
+    renderMatrix();
+    if (sharedCase) openCase(sharedCase);
+  }
+});
+
+function updateHeader() {
+  document.getElementById("hdrUser").textContent = `${state.username} • ${state.group}`;
+  document.getElementById("pillStreak").textContent = `🔥 ${state.streak}d`;
+  document.getElementById("pillXP").textContent = `⭐ ${state.xp} XP`;
+  const solvedCount = Object.keys(state.completedCases).length;
+  const answeredQs = Object.keys(state.answers).length;
+  const pct = Math.round((solvedCount / CASES.length) * 100);
+  document.getElementById("progText").textContent = `${solvedCount} / 50 Cases Completed (${answeredQs} / 500 Questions)`;
+  document.getElementById("pctBadge").textContent = `${pct}%`;
+  document.getElementById("progBar").style.width = `${pct}%`;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  renderCases();
+}
+
+function badgeClass(mod) {
+  if (mod === "PT Qualifications") return "badge-qual";
+  if (mod === "Patient Rights") return "badge-rights";
+  if (mod === "Research Ethics") return "badge-res";
+  return "badge-gen";
+}
+
+function renderCases() {
+  const q = (document.getElementById("searchBox").value || "").toLowerCase();
+  const grid = document.getElementById("caseGrid");
+  const list = CASES.filter(c => {
+    const matchMod = currentFilter === "ALL" ? true :
+      currentFilter === "UNSOLVED" ? !state.completedCases[c.id] : c.module === currentFilter;
+    const matchQ = !q || c.title.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) ||
+      c.history.toLowerCase().includes(q) || c.sport.toLowerCase().includes(q) || c.ref.toLowerCase().includes(q);
+    return matchMod && matchQ;
+  });
+
+  grid.innerHTML = list.map(c => {
+    const score = state.completedCases[c.id];
+    return `
+      <div class="case-card ${score !== undefined ? 'completed' : ''}" onclick="openCase(${c.id})">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="badge ${badgeClass(c.module)}">#${c.id} • ${c.module}</span>
+            <span style="font-size:0.75rem;font-weight:800;color:${score !== undefined ? 'var(--green)' : 'var(--muted)'};">
+              ${score !== undefined ? `✅ ${score}/10` : '10 Qs'}
+            </span>
+          </div>
+          <strong style="font-size:0.96rem;display:block;margin-bottom:4px;">${c.title}</strong>
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">
+            👤 ${c.name} (${c.age}) • ${c.sport !== 'None' ? '🏅 ' + c.sport : '💼 ' + c.job}
+          </div>
+        </div>
+        <div style="font-size:0.74rem;color:var(--teal);font-weight:700;">${c.ref}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openCase(id) {
+  activeCaseId = id;
+  activeQIdx = 0;
+  const c = CASES.find(x => x.id === id);
+  document.getElementById("wsBadge").className = `badge ${badgeClass(c.module)}`;
+  document.getElementById("wsBadge").textContent = `Case #${c.id} • ${c.module}`;
+  document.getElementById("wsRef").textContent = c.ref;
+  document.getElementById("wsTitle").textContent = c.title;
+  document.getElementById("wsSub").textContent = `${c.name} (${c.age}) • ${c.city}`;
+  document.getElementById("wsStory").textContent = c.story;
+
+  document.getElementById("wsEHR").innerHTML = [
+    ["Patient Name", c.name],
+    ["Age", c.age],
+    ["Height / Weight", c.hw],
+    ["Occupation", c.job],
+    ["Sport / Activity", c.sport],
+    ["Residence", c.city],
+    ["Allergies", c.allergy],
+    ["Past Surgical History", c.surgery],
+    ["Clinical Diagnosis / History", c.history]
+  ].map(([k, v]) => `<div class="ehr-item"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+  if (!chatHistory[id]) {
+    chatHistory[id] = [
+      { sender: "ai", text: `<strong>${c.roleLabel}:</strong> "${c.patientQuote}"` }
+    ];
+  }
+  setSubtab("story");
+  switchTab("workspace");
+  renderAI();
+  renderQuestion();
+}
+
+function backToCases() {
+  switchTab("cases");
+  renderCases();
+}
+
+function setSubtab(tab) {
+  ["Story", "AI", "Quiz"].forEach(t => {
+    document.getElementById("panel" + t).classList.add("hidden");
+    document.getElementById("st" + t).classList.remove("active");
+  });
+  const cap = tab === "story" ? "Story" : tab === "ai" ? "AI" : "Quiz";
+  document.getElementById("panel" + cap).classList.remove("hidden");
+  document.getElementById("st" + cap).classList.add("active");
+}
+
+function setAIMode(mode) {
+  aiMode = mode;
+  document.getElementById("modePatientBtn").className = mode === "patient" ? "btn-primary" : "btn-secondary";
+  document.getElementById("modeMentorBtn").className = mode === "mentor" ? "btn-primary" : "btn-secondary";
+  document.getElementById("aiHint").textContent = mode === "patient"
+    ? "Roleplay Mode: Ask the patient or guardian directly about their fears, sport timeline, consent, or values."
+    : "Clinical Mentor Mode: Ask for ethical analysis or submit your own treatment decision for feedback.";
+  renderAI();
+}
+
+function renderAI() {
+  const c = CASES.find(x => x.id === activeCaseId);
+  const chips = aiMode === "patient"
+    ? [
+        "How does this injury affect your daily life or sport?",
+        "What worries you most about the treatment timeline?",
+        "Do you understand the risks of rushing recovery?",
+        "Who helps you make important medical decisions?"
+      ]
+    : [
+        "Which lecture principle applies most here?",
+        "What are the clinical red flags in this EHR?",
+        "How do I balance autonomy with patient safety?"
+      ];
+  document.getElementById("promptChips").innerHTML = chips.map(ch =>
+    `<button class="p-chip" onclick="sendAI('${ch.replace(/'/g, "\\'")}')">${ch}</button>`
+  ).join("");
+
+  const box = document.getElementById("chatBox");
+  box.innerHTML = (chatHistory[activeCaseId] || []).map(m =>
+    `<div class="msg ${m.sender}">${m.text}</div>`
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendAI(preset) {
+  const inp = document.getElementById("aiInput");
+  const text = preset || inp.value.trim();
+  if (!text) return;
+  inp.value = "";
+  const c = CASES.find(x => x.id === activeCaseId);
+  chatHistory[activeCaseId].push({ sender: "user", text });
+
+  let reply = "";
+  const low = text.toLowerCase();
+  if (aiMode === "patient") {
+    if (low.includes("risk") || low.includes("rush") || low.includes("timeline")) {
+      reply = `<strong>${c.roleLabel}:</strong> "Honestly, I didn't realize rushing back could cause long-term damage to my ${c.history}. If you explain the exact healing steps clearly, I'm willing to listen."`;
+    } else if (low.includes("decision") || low.includes("family") || low.includes("who")) {
+      reply = `<strong>${c.roleLabel}:</strong> "I appreciate you asking me directly and respecting our values. Knowing all my options and safety limits makes me trust your care plan."`;
+    } else {
+      reply = `<strong>${c.roleLabel}:</strong> "Living in ${c.city} and dealing with ${c.history} has been stressful, especially with my ${c.sport !== 'None' ? c.sport + ' goals' : c.job + ' duties'}. I just want honest guidance and respectful treatment."`;
+    }
+  } else {
+    reply = `<strong>🩺 Clinical Ethics Mentor:</strong> "Focus on <em>${c.ref}</em>. In ${c.name}'s file (${c.history}), check whether you are protecting safety/beneficence, respecting autonomy & confidentiality, and staying strictly within your PT scope of practice."`;
+  }
+  chatHistory[activeCaseId].push({ sender: "ai", text: reply });
+  renderAI();
+}
+
+function renderQuestion() {
+  const c = CASES.find(x => x.id === activeCaseId);
+  const qObj = c.questions[activeQIdx];
+  const key = `${c.id}_${activeQIdx}`;
+  const chosen = state.answers[key];
+
+  // Count case score
+  let caseScore = 0;
+  c.questions.forEach((item, i) => {
+    if (state.answers[`${c.id}_${i}`] === item.ans) caseScore++;
+  });
+
+  document.getElementById("qCounter").textContent = `Question ${activeQIdx + 1} of 10`;
+  document.getElementById("qScoreTag").textContent = `Score: ${caseScore}/10`;
+  document.getElementById("qText").textContent = qObj.q;
+
+  document.getElementById("qOptions").innerHTML = qObj.opts.map((opt, i) => {
+    let cls = "option-btn";
+    if (chosen !== undefined) {
+      if (i === qObj.ans) cls += " correct";
+      else if (i === chosen) cls += " wrong";
+    }
+    return `<button class="${cls}" onclick="answerQ(${i})"><strong>${String.fromCharCode(65+i)}.</strong> <span>${opt}</span></button>`;
+  }).join("");
+
+  const rat = document.getElementById("qRationale");
+  if (chosen !== undefined) {
+    rat.classList.remove("hidden");
+    rat.innerHTML = `<strong>${chosen === qObj.ans ? '✅ Correct!' : '❌ Review Concept:'}</strong> ${qObj.why}`;
+  } else {
+    rat.classList.add("hidden");
+  }
+}
+
+function answerQ(idx) {
+  const c = CASES.find(x => x.id === activeCaseId);
+  const key = `${c.id}_${activeQIdx}`;
+  if (state.answers[key] !== undefined) return;
+  state.answers[key] = idx;
+  if (idx === c.questions[activeQIdx].ans) state.xp += 20;
+
+  let caseScore = 0;
+  let answeredAll = true;
+  c.questions.forEach((item, i) => {
+    const a = state.answers[`${c.id}_${i}`];
+    if (a === undefined) answeredAll = false;
+    if (a === item.ans) caseScore++;
+  });
+  if (answeredAll) {
+    state.completedCases[c.id] = caseScore;
+    state.xp += 50; // Case completion bonus
+  }
+  saveState();
+  renderQuestion();
+}
+
+function prevQ() { if (activeQIdx > 0) { activeQIdx--; renderQuestion(); } }
+function nextQ() { if (activeQIdx < 9) { activeQIdx++; renderQuestion(); } }
+
+// Clinical Rush Mode
+function openRush() { switchTab("rush"); startRushRound(); }
+
+function startRushRound() {
+  clearInterval(rushInterval);
+  rushTime = 45;
+  const rc = CASES[Math.floor(Math.random() * CASES.length)];
+  const rq = rc.questions[Math.floor(Math.random() * rc.questions.length)];
+  rushQ = { rc, rq };
+  document.getElementById("rushTimer").textContent = `${rushTime}s`;
+  document.getElementById("rushMult").textContent = `${rushStreak}x XP Streak`;
+
+  document.getElementById("rushBody").innerHTML = `
+    <span class="badge ${badgeClass(rc.module)}">Case #${rc.id} • ${rc.name} (${rc.age})</span>
+    <p style="font-size:0.84rem;color:var(--muted);margin:8px 0;"><strong>Diagnosis:</strong> ${rc.history} | <strong>Context:</strong> ${rc.ref}</p>
+    <div style="font-weight:800;font-size:1rem;margin-bottom:12px;">${rq.q}</div>
+    <div id="rushOpts">
+      ${rq.opts.map((o, i) => `<button class="option-btn" onclick="answerRush(${i})"><strong>${String.fromCharCode(65+i)}.</strong> <span>${o}</span></button>`).join("")}
+    </div>
+    <div id="rushFeedback" class="rationale hidden"></div>
+    <button class="btn-primary" style="margin-top:12px;" onclick="startRushRound()">Next Emergency Case ⚡</button>
+  `;
+
+  rushInterval = setInterval(() => {
+    rushTime--;
+    document.getElementById("rushTimer").textContent = `${rushTime}s`;
+    if (rushTime <= 0) {
+      clearInterval(rushInterval);
+      rushStreak = 1;
+      document.getElementById("rushFeedback").classList.remove("hidden");
+      document.getElementById("rushFeedback").innerHTML = `⏰ <strong>Time Expired!</strong> ${rq.why}`;
+    }
+  }, 1000);
+}
+
+function answerRush(i) {
+  clearInterval(rushInterval);
+  const { rq } = rushQ;
+  const btns = document.querySelectorAll("#rushOpts .option-btn");
+  btns.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === rq.ans) b.classList.add("correct");
+    else if (idx === i) b.classList.add("wrong");
+  });
+  const fb = document.getElementById("rushFeedback");
+  fb.classList.remove("hidden");
+  if (i === rq.ans) {
+    const earned = 30 * rushStreak;
+    state.xp += earned;
+    rushStreak = Math.min(3, rushStreak + 1);
+    saveState();
+    fb.innerHTML = `⚡ <strong>Triage Success (+${earned} XP)!</strong> ${rq.why}`;
+  } else {
+    rushStreak = 1;
+    fb.innerHTML = `❌ <strong>Streak Reset!</strong> ${rq.why}`;
+  }
+}
+
+// Team Leaderboard & Peer Sync
+function renderLeaderboard() {
+  document.getElementById("lbGroupName").textContent = state.group;
+  const solved = Object.keys(state.completedCases).length;
+  const all = [
+    { name: state.username + " (You)", title: state.title, xp: state.xp, solved, isMe: true },
+    ...state.peers
+  ].sort((a, b) => b.xp - a.xp);
+
+  document.getElementById("lbList").innerHTML = all.map((p, idx) => `
+    <div class="lb-row ${p.isMe ? 'me' : ''}">
+      <div>
+        <strong>#${idx + 1} ${p.name}</strong>
+        <div style="font-size:0.75rem;color:var(--muted);">${p.title} • ${p.solved}/50 Cases</div>
+      </div>
+      <div style="font-weight:900;color:var(--navy);">⭐ ${p.xp} XP</div>
+    </div>
+  `).join("");
+}
+
+function copyMyToken() {
+  const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+    name: state.username,
+    title: state.title,
+    xp: state.xp,
+    solved: Object.keys(state.completedCases).length
+  }))));
+  const token = `OC-${payload}`;
+  navigator.clipboard?.writeText(token);
+  prompt("Copy and send this Score Token to your classmates:", token);
+}
+
+function importFriendToken() {
+  const raw = prompt("Paste your classmate's Score Token (starts with OC-):");
+  if (!raw || !raw.startsWith("OC-")) { alert("Invalid token format."); return; }
+  try {
+    const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+    state.peers = state.peers.filter(p => p.name !== data.name);
+    state.peers.push(data);
+    saveState();
+    renderLeaderboard();
+    alert(`Synced ${data.name} (${data.xp} XP) to your group leaderboard!`);
+  } catch (e) {
+    alert("Could not decode token.");
+  }
+}
+
+function shareCaseChallenge() {
+  const url = `${window.location.origin}${window.location.pathname}?case=${activeCaseId}`;
+  navigator.clipboard?.writeText(url);
+  alert(`Challenge link for Case #${activeCaseId} copied! Share it with your group.`);
+}
+
+// Curriculum Matrix & Instructor Report
+function renderMatrix() {
+  const solved = Object.keys(state.completedCases).length;
+  const answered = Object.keys(state.answers).length;
+  let correct = 0;
+  Object.entries(state.answers).forEach(([k, v]) => {
+    const [cid, qid] = k.split("_").map(Number);
+    const c = CASES.find(x => x.id === cid);
+    if (c && c.questions[qid].ans === v) correct++;
+  });
+  const acc = answered ? Math.round((correct / answered) * 100) : 0;
+
+  const mods = ["PT Qualifications", "Patient Rights", "Research Ethics", "General PT Ethics"];
+  const breakdown = mods.map(m => {
+    const totalM = CASES.filter(c => c.module === m).length;
+    const doneM = CASES.filter(c => c.module === m && state.completedCases[c.id] !== undefined).length;
+    return `<li><strong>${m}:</strong> ${doneM} / ${totalM} cases completed (${totalM * 10} total curriculum questions)</li>`;
+  }).join("");
+
+  document.getElementById("reportSummary").innerHTML = `
+    <p><strong>Student Name:</strong> ${state.username} &nbsp;|&nbsp; <strong>Group:</strong> ${state.group} &nbsp;|&nbsp; <strong>Title:</strong> ${state.title}</p>
+    <p><strong>Overall Completion:</strong> ${solved}/50 Cases &nbsp;|&nbsp; <strong>Clinical Accuracy:</strong> ${acc}% (${correct}/${answered} Qs) &nbsp;|&nbsp; <strong>Total XP:</strong> ${state.xp}</p>
+    <ul style="padding-left:18px;margin:8px 0;">${breakdown}</ul>
+  `;
+}
+
+function switchTab(tab) {
+  if (tab !== "rush") clearInterval(rushInterval);
+  ["Cases", "Workspace", "Rush", "Leaderboard", "Matrix"].forEach(t => {
+    document.getElementById("tab" + t).classList.add("hidden");
+    document.getElementById("nav" + t).classList.remove("active");
+  });
+  const cap = tab.charAt(0).toUpperCase() + tab.slice(1);
+  document.getElementById("tab" + cap).classList.remove("hidden");
+  document.getElementById("nav" + cap).classList.add("active");
+  if (tab === "leaderboard") renderLeaderboard();
+  if (tab === "matrix") renderMatrix();
+}
+
+let fontStep = 0;
+function toggleFontSize() {
+  fontStep = (fontStep + 1) % 3;
+  document.documentElement.style.setProperty("--font-scale", [1, 1.12, 1.24][fontStep]);
+}
+function toggleContrast() {
+  document.body.classList.toggle("high-contrast");
+}
+</script>
+</body>
+</html>
